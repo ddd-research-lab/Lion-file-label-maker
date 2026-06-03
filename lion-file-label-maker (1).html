@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LION A4ファイル ラベルメーカー</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Serif+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --nv:#1a2744;--nv2:#253760;--gold:#c4922a;
+  --bg:#edeae5;--sf:#faf9f7;--bd:#d4cfc6;
+  --tx:#1a1a1a;--mu:#7a746e;
+}
+html,body{height:100%;font-family:'Noto Sans JP',sans-serif;background:var(--bg);color:var(--tx);}
+body{display:flex;flex-direction:column;overflow:hidden;}
+
+/* HEADER */
+.hdr{background:var(--nv);height:50px;display:flex;align-items:center;padding:0 20px;gap:10px;flex-shrink:0;}
+.hdr-ico{width:28px;height:28px;background:var(--gold);border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:15px;}
+.hdr h1{color:#fff;font-size:14px;font-weight:500;letter-spacing:.06em;}
+.hdr-sub{margin-left:auto;color:rgba(255,255,255,.38);font-size:11px;}
+
+/* APP */
+.app{display:flex;flex:1;overflow:hidden;}
+
+/* SIDEBAR */
+.sb{width:276px;flex-shrink:0;background:var(--sf);border-right:1px solid var(--bd);overflow-y:auto;display:flex;flex-direction:column;}
+.edit-banner{display:none;background:var(--nv);color:#fff;padding:9px 14px;align-items:center;gap:8px;flex-shrink:0;}
+.edit-banner.on{display:flex;}
+.edit-badge{background:var(--gold);font-size:10px;padding:2px 6px;border-radius:2px;font-weight:700;letter-spacing:.06em;white-space:nowrap;}
+.edit-title{font-size:11px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.edit-exit{font-size:11px;padding:3px 8px;background:rgba(255,255,255,.15);color:#fff;border:none;border-radius:2px;cursor:pointer;white-space:nowrap;}
+.edit-exit:hover{background:rgba(255,255,255,.28);}
+
+.sec{padding:12px 15px;border-bottom:1px solid var(--bd);}
+.sec-h{font-size:10px;font-weight:700;letter-spacing:.14em;color:var(--mu);text-transform:uppercase;margin-bottom:9px;}
+.sub-h{font-size:11px;color:var(--mu);margin-bottom:5px;}
+.fld{margin-bottom:7px;}
+.fld:last-child{margin-bottom:0;}
+.fld label{display:block;font-size:11px;color:var(--mu);margin-bottom:3px;}
+.fld input[type=text],.fld input[type=number],.fld select,.fld textarea{
+  width:100%;padding:6px 8px;border:1px solid var(--bd);border-radius:3px;
+  font-family:'Noto Sans JP',sans-serif;font-size:13px;
+  background:#fff;color:var(--tx);outline:none;
+  transition:border-color .14s,box-shadow .14s;
+}
+.fld input[type=text]:focus,.fld input[type=number]:focus,.fld select:focus,.fld textarea:focus{
+  border-color:var(--nv);box-shadow:0 0 0 2px rgba(26,39,68,.1);
+}
+.fld textarea{resize:vertical;min-height:48px;line-height:1.4;}
+.req{color:#c44;font-size:10px;margin-left:3px;}
+
+/* ROW-2 */
+.row2{display:flex;gap:6px;}
+.row2 .fld{flex:1;margin-bottom:0;}
+
+/* CUSTOM SIZE */
+.custom-fields{margin-top:7px;padding:8px 10px;background:var(--bg);border-radius:4px;border:1px solid var(--bd);}
+.custom-fields .row2 .fld label{font-size:10px;}
+.custom-hint{font-size:10px;color:var(--mu);margin-top:4px;}
+
+/* LAYOUT GRID */
+.lay-grid{display:grid;gap:5px;}
+.g3{grid-template-columns:repeat(3,1fr);}
+.g4{grid-template-columns:repeat(4,1fr);}
+.lay-opt{cursor:pointer;}
+.lay-th{border-radius:3px;border:2px solid var(--bd);overflow:hidden;transition:border-color .12s;}
+.lay-th svg{display:block;width:100%;height:auto;}
+.lay-opt.active .lay-th{border-color:var(--nv);}
+.lay-nm{font-size:9.5px;color:var(--mu);text-align:center;margin-top:2px;transition:color .12s;}
+.lay-opt.active .lay-nm{color:var(--nv);font-weight:700;}
+
+/* ICON BUTTONS */
+.ibg{display:flex;gap:4px;}
+.ib{flex:1;height:30px;border:1px solid var(--bd);border-radius:3px;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .12s;}
+.ib:hover{background:#f0eee8;}
+.ib.active{background:var(--nv);border-color:var(--nv);}
+.ib svg{width:16px;height:16px;fill:var(--mu);transition:fill .12s;}
+.ib.active svg{fill:#fff;}
+
+/* COLOR THEMES */
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.thm{cursor:pointer;}
+.thm-sw{height:29px;border-radius:3px;border:2px solid transparent;position:relative;overflow:hidden;transition:border-color .12s;}
+.thm-sw.active{border-color:var(--gold);}
+.thm-sw.active::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55);}
+.thm-sw.lt.active::after{color:var(--nv);}
+.thm-nm{font-size:9.5px;color:var(--mu);text-align:center;margin-top:2px;}
+
+/* FONT TOGGLE / TEXT TAB */
+.ftog{display:flex;gap:5px;}
+.fb{flex:1;padding:5px;border:1px solid var(--bd);border-radius:3px;background:#fff;cursor:pointer;font-size:12px;font-family:'Noto Sans JP',sans-serif;text-align:center;color:var(--tx);transition:all .12s;}
+.fb.active{background:var(--nv);color:#fff;border-color:var(--nv);}
+.txt-tab{display:flex;gap:0;margin-bottom:9px;border:1px solid var(--bd);border-radius:4px;overflow:hidden;}
+.txt-tb{flex:1;padding:5px 8px;border:none;background:#fff;cursor:pointer;font-family:'Noto Sans JP',sans-serif;font-size:12px;color:var(--mu);transition:all .12s;text-align:center;}
+.txt-tb.active{background:var(--nv);color:#fff;}
+.txt-tb:not(:last-child){border-right:1px solid var(--bd);}
+.txt-panel{display:none;}
+.txt-panel.on{display:block;}
+/* 文字スタイル行 */
+.style-row{display:flex;align-items:center;gap:6px;margin-bottom:6px;}
+.style-row:last-child{margin-bottom:0;}
+.style-lbl{font-size:10px;color:var(--mu);white-space:nowrap;min-width:40px;}
+.style-inp{width:52px;padding:4px 5px;border:1px solid var(--bd);border-radius:3px;font-family:'Noto Sans JP',sans-serif;font-size:12px;text-align:center;outline:none;background:#fff;color:var(--tx);}
+.style-inp:focus{border-color:var(--nv);box-shadow:0 0 0 2px rgba(26,39,68,.1);}
+.style-unit{font-size:10px;color:var(--mu);}
+.style-slider{flex:1;accent-color:var(--nv);}
+.style-val{font-size:11px;color:var(--mu);min-width:32px;text-align:right;}
+.style-divider{height:1px;background:var(--bd);margin:8px 0;}
+
+/* TEXT BOX SECTION */
+.tb-empty{font-size:11px;color:#bbb;padding:6px 0 4px;}
+.tb-item{border:1px solid var(--bd);border-radius:4px;margin-bottom:5px;overflow:hidden;background:#fff;cursor:pointer;transition:border-color .12s;}
+.tb-item:hover{border-color:#aaa;}
+.tb-item.tb-active{border-color:var(--nv);}
+.tb-item-row{display:flex;align-items:center;padding:6px 8px;gap:6px;}
+.tb-item-num{font-size:10px;font-weight:700;color:var(--mu);background:var(--bg);padding:1px 5px;border-radius:2px;flex-shrink:0;}
+.tb-item-preview{flex:1;font-size:12px;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tb-item-del{background:none;border:none;color:var(--mu);cursor:pointer;font-size:13px;padding:1px 3px;border-radius:2px;transition:all .1s;line-height:1;}
+.tb-item-del:hover{color:#c44;background:#fee;}
+.tb-edit{padding:9px 10px;border-top:1px solid var(--bd);background:var(--bg);display:flex;flex-direction:column;gap:7px;}
+.tb-edit .fld{margin:0;}
+.tb-edit .fld label{font-size:10px;}
+.tb-edit .row2{gap:5px;}
+.tb-color-row{display:flex;align-items:center;gap:7px;}
+.tb-color-row label{font-size:11px;color:var(--mu);display:flex;align-items:center;gap:4px;cursor:pointer;}
+.tb-color-pick{height:28px;padding:2px 3px;border:1px solid var(--bd);border-radius:3px;background:#fff;cursor:pointer;width:44px;}
+.tb-align-grp{display:flex;gap:3px;}
+.tb-align-btn{width:28px;height:28px;border:1px solid var(--bd);border-radius:3px;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .12s;}
+.tb-align-btn:hover{background:#f0eee8;}
+.tb-align-btn.active{background:var(--nv);border-color:var(--nv);}
+.tb-align-btn svg{width:14px;height:14px;fill:var(--mu);}
+.tb-align-btn.active svg{fill:#fff;}
+.btn-add-tb{width:100%;margin-top:5px;padding:7px;border:1.5px dashed var(--bd);border-radius:4px;background:transparent;font-family:'Noto Sans JP',sans-serif;font-size:12px;color:var(--mu);cursor:pointer;transition:all .12s;}
+.btn-add-tb:hover{border-color:var(--nv);color:var(--nv);background:rgba(26,39,68,.04);}
+.chk-label{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--mu);cursor:pointer;margin-top:1px;}
+.chk-label input[type=checkbox]{width:13px;height:13px;cursor:pointer;accent-color:var(--nv);}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+
+/* TAB BAR */
+.tab-bar{height:44px;background:var(--sf);border-bottom:1px solid var(--bd);display:flex;align-items:center;padding:0 16px;gap:6px;flex-shrink:0;}
+.tab-btn{display:flex;align-items:center;gap:5px;padding:5px 12px;border:1px solid transparent;border-radius:4px;background:transparent;font-family:'Noto Sans JP',sans-serif;font-size:13px;cursor:pointer;color:var(--mu);transition:all .12s;}
+.tab-btn:hover{background:var(--bg);}
+.tab-btn.active{background:var(--nv);color:#fff;border-color:var(--nv);}
+.cnt-badge{font-size:10px;padding:1px 6px;border-radius:10px;background:rgba(255,255,255,.25);color:#fff;font-weight:700;}
+.tab-btn:not(.active) .cnt-badge{background:var(--bd);color:var(--mu);}
+.tab-sep{flex:1;}
+.btn-tab-act{display:flex;align-items:center;gap:5px;padding:5px 12px;border:1px solid var(--bd);border-radius:4px;background:#fff;font-family:'Noto Sans JP',sans-serif;font-size:12px;cursor:pointer;color:var(--tx);transition:all .12s;}
+.btn-tab-act:hover{background:var(--bg);}
+
+/* PANELS */
+.panel{flex:1;overflow:hidden;display:flex;flex-direction:column;}
+.prev-area{flex:1;overflow:auto;padding:24px 32px;display:flex;flex-direction:column;align-items:flex-start;gap:20px;}
+.prev-row{display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap;}
+.prev-item{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.prev-nm{font-size:11px;font-weight:500;color:var(--mu);letter-spacing:.08em;}
+.prev-sz{font-size:10px;color:var(--mu);}
+.shadow{box-shadow:0 3px 16px rgba(0,0,0,.18);}
+.add-bar{display:flex;align-items:center;gap:8px;padding:14px 32px;border-top:1px solid var(--bd);background:var(--sf);flex-shrink:0;flex-wrap:wrap;}
+.btn-add{display:flex;align-items:center;gap:5px;padding:7px 14px;border:1px solid var(--nv);border-radius:4px;background:#fff;font-family:'Noto Sans JP',sans-serif;font-size:13px;font-weight:500;color:var(--nv);cursor:pointer;transition:all .12s;}
+.btn-add:hover{background:var(--nv);color:#fff;}
+.add-note{font-size:11px;color:var(--mu);}
+
+/* SHEET */
+.sheet-wrap{flex:1;overflow:auto;background:#c0bcb6;padding:24px;display:flex;align-items:flex-start;justify-content:center;}
+.sheet-canvas{position:relative;background:#fff;box-shadow:0 4px 24px rgba(0,0,0,.22),0 1px 4px rgba(0,0,0,.12);flex-shrink:0;}
+.sheet-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#bbb;font-size:14px;pointer-events:none;}
+.sheet-empty-ico{font-size:40px;opacity:.4;}
+.sheet-foot{display:flex;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid var(--bd);background:var(--sf);flex-shrink:0;flex-wrap:wrap;}
+.btn-clr{padding:6px 12px;border:1px solid var(--bd);border-radius:4px;background:#fff;font-family:'Noto Sans JP',sans-serif;font-size:12px;cursor:pointer;color:var(--mu);transition:all .12s;}
+.btn-clr:hover{border-color:#c44;color:#c44;}
+.sheet-count{font-size:11px;color:var(--mu);margin-left:auto;}
+
+/* ADD GROUP (qty) */
+.add-group{display:flex;align-items:center;gap:5px;}
+.qty-inp{width:46px;padding:5px 4px;border:1px solid var(--bd);border-radius:3px;font-family:'Noto Sans JP',sans-serif;font-size:13px;text-align:center;outline:none;background:#fff;color:var(--tx);-moz-appearance:textfield;}
+.qty-inp::-webkit-outer-spin-button,.qty-inp::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+.qty-inp:focus{border-color:var(--nv);box-shadow:0 0 0 2px rgba(26,39,68,.1);}
+.qty-unit{font-size:12px;color:var(--mu);white-space:nowrap;}
+.btn-arrange{display:flex;align-items:center;gap:5px;padding:7px 11px;border:1px solid var(--bd);border-radius:4px;background:#fff;font-family:'Noto Sans JP',sans-serif;font-size:12px;font-weight:500;cursor:pointer;color:var(--tx);transition:all .12s;white-space:nowrap;}
+.btn-arrange:hover{border-color:var(--nv);color:var(--nv);background:rgba(26,39,68,.04);}
+.overflow-warn{display:none;padding:5px 16px;background:#fff3cd;border-top:1px solid #ffe082;font-size:11px;color:#7a5c00;flex-shrink:0;}
+.overflow-warn.on{display:block;}
+/* SHEET foot – responsive */
+.sf-right{margin-left:auto;display:flex;align-items:center;gap:6px;}
+
+/* SLAB */
+.slab{position:absolute;cursor:grab;user-select:none;z-index:1;}
+.slab-tb{
+  position:absolute;bottom:calc(100% + 4px);left:0;
+  display:none;flex-direction:row;gap:2px;z-index:200;
+  background:#2a2a2a;border-radius:4px;padding:3px;
+  box-shadow:0 2px 10px rgba(0,0,0,.35);white-space:nowrap;
+}
+.slab.top-slab .slab-tb{bottom:auto;top:calc(100% + 4px);}
+.slab:hover .slab-tb,.slab.sel .slab-tb{display:flex;}
+.slab-body{display:block;position:relative;}
+.slab.sel     .slab-body{outline:2px solid #4488dd;outline-offset:1px;}
+.slab.editing .slab-body{outline:2px solid var(--gold);outline-offset:1px;}
+.tb-btn-s{padding:3px 9px;font-size:11px;font-family:'Noto Sans JP',sans-serif;border:none;border-radius:2px;cursor:pointer;color:#fff;background:transparent;transition:background .1s;}
+.tb-btn-s:hover{background:rgba(255,255,255,.18);}
+.tb-btn-s.del:hover{background:#b33;}
+.tb-sep-s{width:1px;background:rgba(255,255,255,.2);margin:2px 1px;}
+
+/* PRINT */
+#printArea{display:none;}
+@media print{
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}
+  body>.hdr,body>.app{display:none!important;}
+  #printArea{display:block!important;}
+  @page{size:A4 portrait;margin:10mm;}
+}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-ico">📁</div>
+  <h1>LION A4ファイル ラベルメーカー</h1>
+  <span class="hdr-sub">ラベル作成ツール</span>
+</div>
+
+<div class="app">
+
+  <!-- ======== SIDEBAR ======== -->
+  <aside class="sb">
+
+    <div id="editBanner" class="edit-banner">
+      <span class="edit-badge">編集中</span>
+      <span id="editBannerTitle" class="edit-title">…</span>
+      <button class="edit-exit" onclick="exitEditMode()">新規に戻る</button>
+    </div>
+
+    <!-- ファイル設定 -->
+    <div class="sec">
+      <div class="sec-h">ファイル設定</div>
+      <div class="fld">
+        <label>ファイルタイプ / 背表紙幅</label>
+        <select id="selFile" onchange="onFileChange()">
+          <option value="flat18">フラットファイル（背幅 18mm）</option>
+          <option value="flat25">フラットファイル（背幅 25mm）</option>
+          <option value="pipe35">パイプ式ファイル（背幅 35mm）</option>
+          <option value="pipe50">パイプ式ファイル（背幅 50mm）</option>
+          <option value="pipe75">パイプ式ファイル（背幅 75mm）</option>
+          <option value="custom">カスタム幅…</option>
+        </select>
+        <div id="customFileFields" class="custom-fields" style="display:none;">
+          <div class="row2">
+            <div class="fld"><label>背幅 (mm)</label>
+              <input type="number" id="customSW" value="35" min="10" max="120" step="1" oninput="upd()">
+            </div>
+            <div class="fld"><label>高さ (mm)</label>
+              <input type="number" id="customSH" value="257" min="50" max="400" step="1" oninput="upd()">
+            </div>
+          </div>
+          <div class="custom-hint">※ 実際のラベル貼付サイズを入力</div>
+        </div>
+      </div>
+      <div class="fld">
+        <label>表紙ラベルサイズ</label>
+        <select id="selCover" onchange="onCoverChange()">
+          <option value="190x60">標準型　190 × 60 mm</option>
+          <option value="190x50">コンパクト　190 × 50 mm</option>
+          <option value="190x80">大型　190 × 80 mm</option>
+          <option value="175x55">フラット専用　175 × 55 mm</option>
+          <option value="custom">カスタムサイズ…</option>
+        </select>
+        <div id="customCoverFields" class="custom-fields" style="display:none;">
+          <div class="row2">
+            <div class="fld"><label>幅 (mm)</label>
+              <input type="number" id="customCW" value="190" min="20" max="300" step="1" oninput="upd()">
+            </div>
+            <div class="fld"><label>高さ (mm)</label>
+              <input type="number" id="customCH" value="60" min="10" max="200" step="1" oninput="upd()">
+            </div>
+          </div>
+          <div class="custom-hint">※ 実際のラベル貼付サイズを入力</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- テキスト -->
+    <div class="sec">
+      <div class="sec-h">テキスト</div>
+      <div class="txt-tab">
+        <div class="txt-tb active" id="ttbCover" onclick="switchTextTab('cover')">表紙</div>
+        <div class="txt-tb"        id="ttbSpine" onclick="switchTextTab('spine')">背表紙</div>
+      </div>
+
+      <!-- 表紙テキスト -->
+      <div class="txt-panel on" id="tpCover">
+        <div class="fld"><label>タイトル<span class="req">必須</span></label>
+          <input id="cTitle" type="text" placeholder="例：経費精算書 2025年度" oninput="upd()">
+        </div>
+        <div class="fld"><label>サブタイトル</label>
+          <input id="cSub" type="text" placeholder="例：第1〜第6四半期" oninput="upd()">
+        </div>
+        <div class="fld"><label>年度 / 期間</label>
+          <input id="cYear" type="text" placeholder="例：2025年度" oninput="upd()">
+        </div>
+        <div class="fld"><label>部署名</label>
+          <input id="cDept" type="text" placeholder="例：総務部" oninput="upd()">
+        </div>
+        <div class="fld"><label>担当者</label>
+          <input id="cPerson" type="text" placeholder="例：田中 太郎" oninput="upd()">
+        </div>
+        <div class="fld"><label>管理番号</label>
+          <input id="cNum" type="text" placeholder="例：No.001" oninput="upd()">
+        </div>
+        <div class="style-divider"></div>
+        <div class="sub-h">文字サイズ・字間（表紙）</div>
+        <div class="style-row">
+          <span class="style-lbl">タイトル</span>
+          <input type="number" id="cTitleSz" class="style-inp" value="5.0" min="1" max="30" step="0.5" oninput="upd()">
+          <span class="style-unit">mm</span>
+          <span class="style-lbl" style="margin-left:4px;">サブ</span>
+          <input type="number" id="cSubSz" class="style-inp" value="3.5" min="1" max="20" step="0.5" oninput="upd()">
+          <span class="style-unit">mm</span>
+        </div>
+        <div class="style-row">
+          <span class="style-lbl">タグ行</span>
+          <input type="number" id="cTagSz" class="style-inp" value="3.0" min="1" max="15" step="0.5" oninput="upd()">
+          <span class="style-unit">mm</span>
+          <span class="style-lbl" style="margin-left:4px;">フッター</span>
+          <input type="number" id="cFootSz" class="style-inp" value="2.8" min="1" max="15" step="0.5" oninput="upd()">
+          <span class="style-unit">mm</span>
+        </div>
+        <div class="style-row">
+          <span class="style-lbl">字間</span>
+          <input type="range" id="cLetSp" class="style-slider" value="0" min="-0.1" max="0.5" step="0.05" oninput="g('cLetSpVal').textContent=parseFloat(this.value).toFixed(2)+'em';upd()">
+          <span class="style-val" id="cLetSpVal">0.00em</span>
+        </div>
+      </div>
+
+      <!-- 背表紙テキスト -->
+      <div class="txt-panel" id="tpSpine">
+        <div class="fld"><label>タイトル<span class="req">必須</span></label>
+          <input id="sTitle" type="text" placeholder="例：経費精算書 2025年度" oninput="upd()">
+        </div>
+        <div class="fld"><label>サブタイトル</label>
+          <input id="sSub" type="text" placeholder="例：第1〜第4Q" oninput="upd()">
+        </div>
+        <div class="fld"><label>管理番号</label>
+          <input id="sNum" type="text" placeholder="例：No.001" oninput="upd()">
+        </div>
+        <div class="style-divider"></div>
+        <div class="sub-h">文字サイズ・字間（背表紙）</div>
+        <div class="style-row">
+          <span class="style-lbl">タイトル</span>
+          <input type="number" id="sTitleSz" class="style-inp" value="4.0" min="1" max="20" step="0.5" oninput="upd()">
+          <span class="style-unit">mm</span>
+          <span class="style-lbl" style="margin-left:4px;">サブ</span>
+          <input type="number" id="sSubSz" class="style-inp" value="3.0" min="1" max="15" step="0.5" oninput="upd()">
+          <span class="style-unit">mm</span>
+        </div>
+        <div class="style-row">
+          <span class="style-lbl">番号</span>
+          <input type="number" id="sNumSz" class="style-inp" value="2.8" min="1" max="12" step="0.5" oninput="upd()">
+          <span class="style-unit">mm</span>
+        </div>
+        <div class="style-row">
+          <span class="style-lbl">字間</span>
+          <input type="range" id="sLetSp" class="style-slider" value="0" min="-0.1" max="0.5" step="0.05" oninput="g('sLetSpVal').textContent=parseFloat(this.value).toFixed(2)+'em';upd()">
+          <span class="style-val" id="sLetSpVal">0.00em</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- フリーテキストボックス -->
+    <div class="sec">
+      <div class="sec-h">テキストボックス</div>
+      <div id="tbList"><div class="tb-empty">テキストボックスがありません</div></div>
+      <button class="btn-add-tb" onclick="addTextBox()">＋ テキストボックスを追加</button>
+    </div>
+
+    <!-- レイアウト -->
+    <div class="sec">
+      <div class="sec-h">レイアウト</div>
+      <div class="sub-h">表紙デザイン</div>
+      <div class="lay-grid g3" id="coverLayGrid"></div>
+      <div class="sub-h" style="margin-top:10px;">背表紙デザイン</div>
+      <div class="lay-grid g4" id="spineLayGrid"></div>
+      <div class="sub-h" style="margin-top:10px;">文字の横揃え</div>
+      <div class="ibg" id="hAlignGrp">
+        <div class="ib active" data-v="left"   onclick="setHA(this)" title="左揃え">
+          <svg viewBox="0 0 16 16"><rect x="1" y="3" width="9" height="2"/><rect x="1" y="7.5" width="13" height="2"/><rect x="1" y="12" width="6" height="2"/></svg>
+        </div>
+        <div class="ib" data-v="center" onclick="setHA(this)" title="中央揃え">
+          <svg viewBox="0 0 16 16"><rect x="3.5" y="3" width="9" height="2"/><rect x="1.5" y="7.5" width="13" height="2"/><rect x="5" y="12" width="6" height="2"/></svg>
+        </div>
+        <div class="ib" data-v="right"  onclick="setHA(this)" title="右揃え">
+          <svg viewBox="0 0 16 16"><rect x="6" y="3" width="9" height="2"/><rect x="2" y="7.5" width="13" height="2"/><rect x="9" y="12" width="6" height="2"/></svg>
+        </div>
+      </div>
+      <div class="sub-h" style="margin-top:8px;">文字の縦位置</div>
+      <div class="ibg" id="vAlignGrp">
+        <div class="ib active" data-v="flex-start" onclick="setVA(this)" title="上寄せ">
+          <svg viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="1.5"/><rect x="3" y="5" width="10" height="2"/><rect x="3" y="9" width="7" height="2"/></svg>
+        </div>
+        <div class="ib" data-v="center"     onclick="setVA(this)" title="中央">
+          <svg viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="2"/><rect x="2" y="7.5" width="12" height="2"/><rect x="3" y="12" width="10" height="2"/></svg>
+        </div>
+        <div class="ib" data-v="flex-end"   onclick="setVA(this)" title="下寄せ">
+          <svg viewBox="0 0 16 16"><rect x="3" y="5" width="10" height="2"/><rect x="3" y="9" width="7" height="2"/><rect x="1" y="13.5" width="14" height="1.5"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- デザイン -->
+    <div class="sec">
+      <div class="sec-h">デザイン</div>
+      <div class="sub-h">カラーテーマ</div>
+      <div class="themes" id="themeGrid"></div>
+      <div style="height:11px;"></div>
+      <div class="sub-h">フォント</div>
+      <div class="ftog">
+        <div class="fb active" id="fbSans"  onclick="setFont('sans')">ゴシック体</div>
+        <div class="fb"        id="fbSerif" onclick="setFont('serif')">明朝体</div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ======== MAIN ======== -->
+  <div class="main">
+    <div class="tab-bar">
+      <button class="tab-btn active" id="tabPrev"  onclick="switchTab('preview')">プレビュー</button>
+      <button class="tab-btn"        id="tabSheet" onclick="switchTab('sheet')">
+        印刷シート <span class="cnt-badge" id="lblCount">0</span>
+      </button>
+      <div class="tab-sep"></div>
+      <button class="btn-tab-act" id="btnPrtPrev"  onclick="printPreview()">🖨️ 印刷</button>
+      <button class="btn-tab-act" id="btnDlPrev"   onclick="downloadPreview()">⬇ ダウンロード</button>
+      <button class="btn-tab-act" id="btnArrange"  onclick="autoArrange()" oncontextmenu="autoArrangeByHeight();return false;" style="display:none;" title="左クリック：追加順に整列 / 右クリック：高さ順に整列">⊞ 自動整列</button>
+      <button class="btn-tab-act" id="btnPrtSheet" onclick="printSheet()" style="display:none;">🖨️ 印刷</button>
+      <button class="btn-tab-act" id="btnDlSheet"  onclick="downloadSheet()" style="display:none;">⬇ ダウンロード</button>
+    </div>
+
+    <!-- プレビューパネル -->
+    <div class="panel" id="panelPreview">
+      <div class="prev-area">
+        <div class="prev-row">
+          <div class="prev-item">
+            <div class="prev-nm">表紙ラベル</div>
+            <div id="prevCover" class="shadow"></div>
+            <div class="prev-sz" id="hintCover"></div>
+          </div>
+          <div class="prev-item">
+            <div class="prev-nm">背表紙ラベル</div>
+            <div id="spineWrap" style="overflow:hidden;">
+              <div id="prevSpine" class="shadow"></div>
+            </div>
+            <div class="prev-sz" id="hintSpine"></div>
+          </div>
+        </div>
+      </div>
+      <div class="add-bar">
+        <div class="add-group">
+          <button class="btn-add" onclick="addToSheet('cover','pCQ')">＋ 表紙をシートに追加</button>
+          <input type="number" id="pCQ" class="qty-inp" value="1" min="1" max="99">
+          <span class="qty-unit">枚</span>
+        </div>
+        <div class="add-group">
+          <button class="btn-add" onclick="addToSheet('spine','pSQ')">＋ 背表紙をシートに追加</button>
+          <input type="number" id="pSQ" class="qty-inp" value="1" min="1" max="99">
+          <span class="qty-unit">枚</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 印刷シートパネル -->
+    <div class="panel" id="panelSheet" style="display:none;">
+      <div class="sheet-wrap">
+        <div id="sheetCanvas" class="sheet-canvas">
+          <div class="sheet-empty" id="sheetEmpty">
+            <span class="sheet-empty-ico">📋</span>
+            <span>「プレビュー」タブからラベルを追加してください</span>
+          </div>
+        </div>
+      </div>
+      <div class="overflow-warn" id="overflowWarn">
+        ⚠️ 一部のラベルが印刷範囲（A4）からはみ出しています。自動整列で再配置してください。
+      </div>
+      <div class="sheet-foot">
+        <div class="add-group">
+          <button class="btn-add" onclick="addToSheet('cover','sCQ')">＋ 表紙</button>
+          <input type="number" id="sCQ" class="qty-inp" value="1" min="1" max="99">
+          <span class="qty-unit">枚</span>
+        </div>
+        <div class="add-group">
+          <button class="btn-add" onclick="addToSheet('spine','sSQ')">＋ 背表紙</button>
+          <input type="number" id="sSQ" class="qty-inp" value="1" min="1" max="99">
+          <span class="qty-unit">枚</span>
+        </div>
+        <div class="sf-right">
+          <button class="btn-arrange" onclick="autoArrange()" oncontextmenu="autoArrangeByHeight();return false;" title="左クリック：追加順に整列 / 右クリック：高さ順に整列">
+            ⊞ 自動整列
+          </button>
+          <span class="sheet-count" id="sheetCount">ラベル 0件</span>
+          <button class="btn-clr" onclick="clearSheet()">クリア</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="printArea"></div>
+
+<script>
+/* =========================================================
+   定数
+   ========================================================= */
+const THEMES = [
+  {id:'navy',  nm:'ネイビー',  bg:'#1e2d4d',tx:'#ffffff',ac:'#c4922a',dk:true },
+  {id:'wine',  nm:'ワイン',    bg:'#6b1a1a',tx:'#ffffff',ac:'#d4a017',dk:true },
+  {id:'forest',nm:'フォレスト',bg:'#1a3d2b',tx:'#ffffff',ac:'#6abf87',dk:true },
+  {id:'char',  nm:'チャコール',bg:'#1f1f1f',tx:'#ffffff',ac:'#e0a520',dk:true },
+  {id:'white', nm:'ホワイト',  bg:'#ffffff', tx:'#1a1a1a',ac:'#1e2d4d',dk:false},
+  {id:'kraft', nm:'クラフト',  bg:'#e8e0d0',tx:'#2a2016',ac:'#7a5c3c',dk:false},
+];
+const FTYPES = {
+  flat18:{sw:18,sh:257},flat25:{sw:25,sh:257},
+  pipe35:{sw:35,sh:257},pipe50:{sw:50,sh:257},pipe75:{sw:75,sh:257},
+};
+const CSIZES = {
+  '190x60':{cw:190,ch:60},'190x50':{cw:190,ch:50},
+  '190x80':{cw:190,ch:80},'175x55':{cw:175,ch:55},
+};
+
+const COVER_LAYOUTS = [
+  {id:'stripe-l',nm:'縦帯-左',svg:`<svg viewBox="0 0 60 36" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="36" fill="#e8e8e8"/><rect width="8" height="36" fill="#3060a0"/><rect x="12" y="8" width="34" height="4" rx="1" fill="#555"/><rect x="12" y="15" width="24" height="2.5" rx="1" fill="#999"/><rect x="12" y="20" width="16" height="2" rx="1" fill="#bbb"/><line x1="12" y1="29" x2="57" y2="29" stroke="#ccc" stroke-width=".5"/><rect x="12" y="31" width="13" height="2" rx="1" fill="#ccc"/><rect x="43" y="31" width="14" height="2" rx="1" fill="#ccc"/></svg>`},
+  {id:'stripe-t',nm:'横帯-上',svg:`<svg viewBox="0 0 60 36" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="36" fill="#e8e8e8"/><rect width="60" height="8" fill="#3060a0"/><rect x="8" y="12" width="38" height="4" rx="1" fill="#555"/><rect x="8" y="19" width="26" height="2.5" rx="1" fill="#999"/><rect x="8" y="24" width="18" height="2" rx="1" fill="#bbb"/><line x1="4" y1="30" x2="56" y2="30" stroke="#ccc" stroke-width=".5"/><rect x="4" y="32" width="13" height="2" rx="1" fill="#ccc"/><rect x="43" y="32" width="13" height="2" rx="1" fill="#ccc"/></svg>`},
+  {id:'block',  nm:'ブロック', svg:`<svg viewBox="0 0 60 36" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="36" fill="#e8e8e8"/><rect width="60" height="20" fill="#3060a0"/><rect x="6" y="5.5" width="36" height="4.5" rx="1" fill="rgba(255,255,255,.9)"/><rect x="6" y="13" width="24" height="2.5" rx="1" fill="rgba(255,255,255,.55)"/><rect x="6" y="23" width="18" height="2.5" rx="1" fill="#999"/><rect x="6" y="28" width="13" height="2" rx="1" fill="#ccc"/><rect x="41" y="28" width="13" height="2" rx="1" fill="#ccc"/></svg>`},
+  {id:'simple', nm:'シンプル', svg:`<svg viewBox="0 0 60 36" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="36" fill="#e8e8e8"/><rect width="2.5" height="36" fill="#3060a0"/><rect x="7" y="7" width="36" height="4.5" rx="1" fill="#555"/><rect x="7" y="14" width="24" height="2.5" rx="1" fill="#999"/><rect x="7" y="20" width="16" height="2" rx="1" fill="#bbb"/><line x1="7" y1="30.5" x2="56" y2="30.5" stroke="#ccc" stroke-width=".5"/><rect x="7" y="32" width="13" height="2" rx="1" fill="#ccc"/><rect x="41" y="32" width="13" height="2" rx="1" fill="#ccc"/></svg>`},
+  {id:'solid',  nm:'単色',    svg:`<svg viewBox="0 0 60 36" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="36" fill="#3060a0"/><rect x="6" y="10" width="38" height="5" rx="1" fill="rgba(255,255,255,.92)"/><rect x="6" y="18" width="26" height="2.5" rx="1" fill="rgba(255,255,255,.6)"/><rect x="6" y="23" width="18" height="2" rx="1" fill="rgba(255,255,255,.4)"/><line x1="6" y1="30" x2="54" y2="30" stroke="rgba(255,255,255,.25)" stroke-width=".5"/><rect x="6" y="32" width="13" height="2" rx="1" fill="rgba(255,255,255,.35)"/><rect x="41" y="32" width="13" height="2" rx="1" fill="rgba(255,255,255,.35)"/></svg>`},
+];
+const SPINE_LAYOUTS = [
+  {id:'ends',nm:'両端帯', svg:`<svg viewBox="0 0 22 56" xmlns="http://www.w3.org/2000/svg"><rect width="22" height="56" fill="#e8e8e8"/><rect width="22" height="7" fill="#3060a0"/><rect width="22" height="7" y="49" fill="#3060a0"/><rect x="6" y="14" width="10" height="3.5" rx="1" fill="#555"/><rect x="8" y="20" width="6" height="2" rx="1" fill="#999"/></svg>`},
+  {id:'top', nm:'上帯のみ',svg:`<svg viewBox="0 0 22 56" xmlns="http://www.w3.org/2000/svg"><rect width="22" height="56" fill="#e8e8e8"/><rect width="22" height="7" fill="#3060a0"/><rect x="6" y="14" width="10" height="3.5" rx="1" fill="#555"/><rect x="8" y="20" width="6" height="2" rx="1" fill="#999"/><rect x="4" y="46" width="14" height="4" rx="1" fill="#ccc"/></svg>`},
+  {id:'full',nm:'全面色', svg:`<svg viewBox="0 0 22 56" xmlns="http://www.w3.org/2000/svg"><rect width="22" height="56" fill="#3060a0"/><rect x="6" y="13" width="10" height="3.5" rx="1" fill="rgba(255,255,255,.9)"/><rect x="8" y="19" width="6" height="2" rx="1" fill="rgba(255,255,255,.6)"/><rect x="3" y="44" width="16" height="6" rx="1" fill="rgba(0,0,0,.22)"/></svg>`},
+  {id:'solid',nm:'単色',  svg:`<svg viewBox="0 0 22 56" xmlns="http://www.w3.org/2000/svg"><rect width="22" height="56" fill="#3060a0"/><rect x="5" y="14" width="12" height="3.5" rx="1" fill="rgba(255,255,255,.92)"/><rect x="7" y="20" width="8" height="2" rx="1" fill="rgba(255,255,255,.6)"/><rect x="7" y="40" width="8" height="2" rx="1" fill="rgba(255,255,255,.4)"/></svg>`},
+];
+
+/* =========================================================
+   状態
+   ========================================================= */
+const ST = {
+  theme:0, font:'sans',
+  coverL:'stripe-l', spineL:'ends',
+  hAlign:'left', vAlign:'flex-start',
+  /* カスタムサイズ */
+  customCW:190, customCH:60,
+  customSW:35,  customSH:257,
+  /* テキストタブ */
+  textTab:'cover',
+  /* テキストボックス */
+  textBoxes:[], tbNextId:1, editingTbId:null,
+};
+const APP = {
+  tab:'preview', labels:[], editingId:null, selectedId:null, drag:null, nextId:1,
+};
+const PX = 2.5;   /* プレビュー：px/mm */
+const SS = 2.0;   /* シート：px/mm     */
+const PW = 190;   /* 印刷可能幅 mm (A4 210mm - 余白10mm×2) */
+const PH = 277;   /* 印刷可能高 mm (A4 297mm - 余白10mm×2) */
+
+/* =========================================================
+   ユーティリティ
+   ========================================================= */
+function D(mm,unit,sc){ return unit==='mm' ? mm+'mm' : (mm*sc)+'px'; }
+function F(mm,unit,sc){ return unit==='mm' ? (mm*2.835).toFixed(1)+'pt' : (mm*sc)+'px'; }
+function acTx(t)  { return t.bg; }
+function haFlex(ha){ return ha==='left'?'flex-start':ha==='right'?'flex-end':'center'; }
+function g(id)    { return document.getElementById(id); }
+function gv(id)   { return g(id).value; }
+function sv(id,v) { g(id).value = v; }
+function esc(s){
+  return (s||'')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function n(id,fallback){ const v=parseFloat(gv(id)); return isNaN(v)?fallback:v; }
+
+/* =========================================================
+   状態キャプチャ / リストア / 変換
+   ========================================================= */
+function capState(){
+  return {
+    /* 表紙テキスト */
+    cTitle: gv('cTitle'), cSub:   gv('cSub'),    cYear: gv('cYear'),
+    cDept:  gv('cDept'),  cPerson:gv('cPerson'), cNum:  gv('cNum'),
+    /* 背表紙テキスト */
+    sTitle: gv('sTitle'), sSub:   gv('sSub'),     sNum:  gv('sNum'),
+    /* サイズ設定 */
+    csKey:  gv('selCover'), ftKey: gv('selFile'),
+    customCW: n('customCW',190), customCH: n('customCH',60),
+    customSW: n('customSW',35),  customSH: n('customSH',257),
+    /* 文字サイズ (mm) */
+    cTitleSz: n('cTitleSz',5.0), cSubSz:  n('cSubSz',3.5),
+    cTagSz:   n('cTagSz',  3.0), cFootSz: n('cFootSz',2.8),
+    sTitleSz: n('sTitleSz',4.0), sSubSz:  n('sSubSz',3.0), sNumSz: n('sNumSz',2.8),
+    /* 字間 (em) */
+    cLetSp: parseFloat(g('cLetSp').value)||0,
+    sLetSp: parseFloat(g('sLetSp').value)||0,
+    /* デザイン */
+    themeIdx: ST.theme, font: ST.font,
+    coverL: ST.coverL, spineL: ST.spineL,
+    hAlign: ST.hAlign, vAlign: ST.vAlign,
+    textBoxes: ST.textBoxes.map(t=>({...t})),
+  };
+}
+
+function restState(s){
+  /* 表紙テキスト（後方互換：旧 title フィールドにフォールバック） */
+  sv('cTitle',  s.cTitle  ?? s.title  ?? '');
+  sv('cSub',    s.cSub    ?? s.sub    ?? '');
+  sv('cYear',   s.cYear   ?? s.year   ?? '');
+  sv('cDept',   s.cDept   ?? s.dept   ?? '');
+  sv('cPerson', s.cPerson ?? s.person ?? '');
+  sv('cNum',    s.cNum    ?? s.num    ?? '');
+  /* 背表紙テキスト */
+  sv('sTitle',  s.sTitle  ?? s.title  ?? '');
+  sv('sSub',    s.sSub    ?? s.sub    ?? '');
+  sv('sNum',    s.sNum    ?? s.num    ?? '');
+  /* サイズ */
+  sv('selCover', s.csKey  || '190x60');
+  sv('selFile',  s.ftKey  || 'flat18');
+  sv('customCW', s.customCW||190); sv('customCH', s.customCH||60);
+  sv('customSW', s.customSW||35);  sv('customSH', s.customSH||257);
+  /* 文字サイズ */
+  sv('cTitleSz', s.cTitleSz ?? 5.0); sv('cSubSz',  s.cSubSz  ?? 3.5);
+  sv('cTagSz',   s.cTagSz   ?? 3.0); sv('cFootSz', s.cFootSz ?? 2.8);
+  sv('sTitleSz', s.sTitleSz ?? 4.0); sv('sSubSz',  s.sSubSz  ?? 3.0);
+  sv('sNumSz',   s.sNumSz   ?? 2.8);
+  /* 字間スライダー */
+  const cLS = parseFloat(s.cLetSp) || 0;
+  const sLS = parseFloat(s.sLetSp) || 0;
+  g('cLetSp').value = cLS; g('cLetSpVal').textContent = cLS.toFixed(2)+'em';
+  g('sLetSp').value = sLS; g('sLetSpVal').textContent = sLS.toFixed(2)+'em';
+  /* デザイン */
+  ST.theme  = s.themeIdx ?? 0;
+  ST.font   = s.font    || 'sans';
+  ST.coverL = s.coverL  || 'stripe-l';
+  ST.spineL = s.spineL  || 'ends';
+  ST.hAlign = s.hAlign  || 'left';
+  ST.vAlign = s.vAlign  || 'flex-start';
+  ST.textBoxes = s.textBoxes ? s.textBoxes.map(t=>({...t})) : [];
+  ST.editingTbId = null;
+  onCoverChange(false); onFileChange(false);
+  syncTheme(); syncLayouts(); syncAligns(); syncFont();
+  renderTbList();
+}
+
+function s2d(s){
+  const csKey = s.csKey||'190x60';
+  const ftKey = s.ftKey||'flat18';
+  const cs = csKey==='custom'
+    ? {cw:Math.max(10,s.customCW||190), ch:Math.max(5,s.customCH||60)}
+    : (CSIZES[csKey]||CSIZES['190x60']);
+  const ft = ftKey==='custom'
+    ? {sw:Math.max(5,s.customSW||35), sh:Math.max(20,s.customSH||257)}
+    : (FTYPES[ftKey]||FTYPES['flat18']);
+  /* 後方互換：旧 title/sub フィールドにフォールバック */
+  const cTitle = s.cTitle ?? s.title ?? '';
+  const sTitle = s.sTitle ?? s.title ?? '';
+  return {
+    ...s,
+    /* 表紙テキスト */
+    cTitle: cTitle || '（タイトル未入力）',
+    cSub:   s.cSub   ?? s.sub    ?? '',
+    cYear:  s.cYear  ?? s.year   ?? '',
+    cDept:  s.cDept  ?? s.dept   ?? '',
+    cPerson:s.cPerson?? s.person ?? '',
+    cNum:   s.cNum   ?? s.num    ?? '',
+    /* 背表紙テキスト */
+    sTitle: sTitle || '（タイトル未入力）',
+    sSub:   s.sSub ?? s.sub ?? '',
+    sNum:   s.sNum ?? s.num ?? '',
+    /* 文字サイズ (mm, clamp) */
+    cTitleSz: Math.max(1, s.cTitleSz || 5.0),
+    cSubSz:   Math.max(1, s.cSubSz   || 3.5),
+    cTagSz:   Math.max(1, s.cTagSz   || 3.0),
+    cFootSz:  Math.max(1, s.cFootSz  || 2.8),
+    sTitleSz: Math.max(1, s.sTitleSz || 4.0),
+    sSubSz:   Math.max(1, s.sSubSz   || 3.0),
+    sNumSz:   Math.max(1, s.sNumSz   || 2.8),
+    /* 字間 */
+    cLetSp: s.cLetSp ?? 0,
+    sLetSp: s.sLetSp ?? 0,
+    cs, ft,
+    t: THEMES[s.themeIdx??0]||THEMES[0],
+    font:(s.font||'sans')==='serif'?"'Noto Serif JP',serif":"'Noto Sans JP',sans-serif",
+  };
+}
+
+/* =========================================================
+   テキストボックス HTML生成
+   ========================================================= */
+function renderTBoxes(tbs, unit, sc){
+  if(!tbs||!tbs.length) return '';
+  return tbs.map(tb=>{
+    if(!tb.text) return '';
+    const col = (!tb.colorAuto && tb.color) ? `color:${tb.color};` : '';
+    const fw  = tb.bold ? 'font-weight:700;' : '';
+    const ta  = `text-align:${tb.hAlign||'left'};`;
+    const txt = esc(tb.text).replace(/\n/g,'<br>');
+    return `<div style="position:absolute;left:${D(tb.x||0,unit,sc)};top:${D(tb.y||0,unit,sc)};
+        font-size:${F(tb.fMm||3.5,unit,sc)};${fw}${col}${ta}
+        white-space:pre-wrap;line-height:1.35;z-index:10;pointer-events:none;
+        max-width:calc(100% - ${D(tb.x||0,unit,sc)});">${txt}</div>`;
+  }).join('');
+}
+
+/* =========================================================
+   表紙ラベル HTML
+   ========================================================= */
+function coverHTML(d, unit, sc){
+  const {t, cs} = d;
+  const W   = D(cs.cw, unit, sc);
+  const H   = D(cs.ch, unit, sc);
+  const bdr = !t.dk ? (unit==='mm'?'border:0.3mm solid #bbb;':'border:1px solid #ccc;') : '';
+  const tag = [d.cDept, d.cYear].filter(Boolean).join(' ／ ');
+  const hasF = !!(d.cPerson||d.cNum);
+  const fBdr = t.dk ? 'rgba(255,255,255,.2)' : 'rgba(0,0,0,.14)';
+  /* 文字サイズ (mm) */
+  const tMm  = d.cTitleSz;
+  const sMm  = d.cSubSz;
+  const gMm  = d.cTagSz;
+  const fMm  = d.cFootSz;
+  /* 字間 */
+  const lsp  = d.cLetSp ? `letter-spacing:${d.cLetSp}em;` : '';
+  const TBS  = renderTBoxes(d.textBoxes, unit, sc);
+
+  function tb(pT, pH, col){
+    const cst = col ? `color:${col};` : '';
+    return `<div style="flex:1;display:flex;flex-direction:column;
+        justify-content:${d.vAlign};align-items:${haFlex(d.hAlign)};
+        text-align:${d.hAlign};${cst}
+        padding:${D(pT,unit,sc)} ${D(pH,unit,sc)};
+        gap:${D(1.8,unit,sc)};overflow:hidden;">
+      ${tag?`<div style="font-size:${F(gMm,unit,sc)};${lsp}opacity:.6;
+          white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">${tag}</div>`:''}
+      <div style="font-size:${F(tMm,unit,sc)};${lsp}font-weight:700;line-height:1.3;
+          white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">${d.cTitle}</div>
+      ${d.cSub?`<div style="font-size:${F(sMm,unit,sc)};${lsp}opacity:.82;
+          white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">${d.cSub}</div>`:''}
+    </div>`;
+  }
+  function foot(col){
+    if(!hasF) return '';
+    const cst = col ? `color:${col};` : '';
+    return `<div style="flex-shrink:0;display:flex;justify-content:space-between;align-items:center;
+        ${cst}padding:${D(2.5,unit,sc)} ${D(10,unit,sc)};
+        font-size:${F(fMm,unit,sc)};${lsp}opacity:.72;
+        border-top:1px solid ${fBdr};">
+      <span>${d.cPerson}</span><span style="font-weight:700;">${d.cNum}</span>
+    </div>`;
+  }
+
+  function wrap(bg, col, inner, row){
+    const dir = row ? 'flex-direction:row;' : 'flex-direction:column;';
+    return `<div style="position:relative;width:${W};height:${H};background:${bg};color:${col};
+        font-family:${d.font};display:flex;${dir}overflow:hidden;${bdr}">
+      ${inner}${TBS}
+    </div>`;
+  }
+
+  switch(d.coverL){
+    case 'stripe-l':
+      return wrap(t.bg, t.tx,
+        `<div style="width:${D(6,unit,sc)};background:${t.ac};flex-shrink:0;"></div>
+         <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;">
+           ${tb(5,10)}${foot()}
+         </div>`, true);
+
+    case 'stripe-t':
+      return wrap(t.bg, t.tx,
+        `<div style="height:${D(7,unit,sc)};background:${t.ac};flex-shrink:0;"></div>
+         <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;">
+           ${tb(4,10)}${foot()}
+         </div>`, false);
+
+    case 'block':{
+      const bH=cs.ch*0.55, atx=acTx(t);
+      const blkTag=[d.cDept,d.cYear].filter(Boolean).join(' ／ ');
+      return wrap(t.bg, t.tx,
+        `<div style="height:${D(bH,unit,sc)};background:${t.ac};flex-shrink:0;
+            display:flex;flex-direction:column;
+            justify-content:${d.vAlign};align-items:${haFlex(d.hAlign)};
+            text-align:${d.hAlign};color:${atx};
+            padding:${D(5,unit,sc)} ${D(10,unit,sc)};gap:${D(1.5,unit,sc)};overflow:hidden;">
+          ${blkTag?`<div style="font-size:${F(gMm,unit,sc)};${lsp}opacity:.7;
+              white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">${blkTag}</div>`:''}
+          <div style="font-size:${F(tMm,unit,sc)};${lsp}font-weight:700;line-height:1.3;
+              white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">${d.cTitle}</div>
+          ${d.cSub?`<div style="font-size:${F(sMm,unit,sc)};${lsp}opacity:.82;
+              white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">${d.cSub}</div>`:''}
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;justify-content:center;
+            padding:${D(4,unit,sc)} ${D(10,unit,sc)};overflow:hidden;text-align:${d.hAlign};">
+          ${hasF?`<div style="display:flex;justify-content:space-between;
+              font-size:${F(fMm,unit,sc)};${lsp}opacity:.65;">
+            <span>${d.cPerson}</span><span style="font-weight:700;">${d.cNum}</span>
+          </div>`:''}
+        </div>`, false);
+    }
+
+    case 'simple':
+      return wrap(t.bg, t.tx,
+        `<div style="width:${D(2.5,unit,sc)};background:${t.ac};flex-shrink:0;"></div>
+         <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;">
+           <div style="flex:1;display:flex;flex-direction:column;
+               justify-content:${d.vAlign};align-items:${haFlex(d.hAlign)};
+               text-align:${d.hAlign};
+               padding:${D(6,unit,sc)} ${D(11,unit,sc)};gap:${D(2.5,unit,sc)};overflow:hidden;">
+             <div style="font-size:${F(tMm,unit,sc)};${lsp}font-weight:700;line-height:1.3;
+                 white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">${d.cTitle}</div>
+             ${d.cSub?`<div style="font-size:${F(sMm,unit,sc)};${lsp}opacity:.82;
+                 white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">${d.cSub}</div>`:''}
+             ${tag?`<div style="font-size:${F(gMm,unit,sc)};${lsp}opacity:.52;
+                 white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">${tag}</div>`:''}
+           </div>
+           ${foot()}
+         </div>`, true);
+
+    case 'solid':
+      return wrap(t.bg, t.tx, `${tb(6,12)}${foot()}`, false);
+
+    default: return '';
+  }
+}
+
+/* =========================================================
+   背表紙ラベル HTML
+   ========================================================= */
+function spineHTML(d, unit, sc){
+  const {t, ft} = d;
+  const W   = D(ft.sw, unit, sc);
+  const H   = D(ft.sh, unit, sc);
+  const bdr = !t.dk ? (unit==='mm'?'border:0.3mm solid #bbb;':'border:1px solid #ccc;') : '';
+  /* 文字サイズ (mm) */
+  const tMm = d.sTitleSz;
+  const sMm = d.sSubSz;
+  const nMm = d.sNumSz;
+  const sH  = Math.min(ft.sw*0.35, 6.0);
+  const nH  = Math.min(ft.sw*0.45, 8.0);
+  /* 字間 */
+  const lsp = d.sLetSp ? `letter-spacing:${d.sLetSp}em;` : '';
+  const TBS = renderTBoxes(d.textBoxes, unit, sc);
+
+  function vt(txt, fmm, op, col, bold){
+    if(!txt) return '';
+    const fw  = bold ? 700 : 400;
+    const cSt = col ? `color:${col};` : '';
+    return `<div style="writing-mode:vertical-rl;text-orientation:mixed;
+        font-size:${F(fmm,unit,sc)};font-weight:${fw};line-height:1.2;
+        opacity:${op};white-space:nowrap;overflow:hidden;flex-shrink:0;${lsp}${cSt}">${txt}</div>`;
+  }
+  const content = `<div style="flex:1;display:flex;flex-direction:column;
+      align-items:center;justify-content:center;
+      padding:${D(5,unit,sc)} ${D(1.5,unit,sc)};gap:${D(2,unit,sc)};overflow:hidden;">
+    ${vt(d.sTitle,tMm,1,null,true)}${vt(d.sSub,sMm,0.72,null,false)}
+  </div>`;
+
+  function wrap(bg, col, inner){
+    return `<div style="position:relative;width:${W};height:${H};background:${bg};color:${col};
+        font-family:${d.font};display:flex;flex-direction:column;overflow:hidden;${bdr}">
+      ${inner}${TBS}
+    </div>`;
+  }
+
+  switch(d.spineL){
+    case 'ends':
+      return wrap(t.bg, t.tx,
+        `<div style="height:${D(sH,unit,sc)};background:${t.ac};flex-shrink:0;"></div>
+         ${content}
+         <div style="height:${D(nH,unit,sc)};background:${t.ac};flex-shrink:0;
+             display:flex;align-items:center;justify-content:center;
+             font-family:${d.font};font-size:${F(nMm,unit,sc)};font-weight:700;
+             color:${acTx(t)};${lsp}overflow:hidden;">${d.sNum}</div>`);
+
+    case 'top':
+      return wrap(t.bg, t.tx,
+        `<div style="height:${D(sH,unit,sc)};background:${t.ac};flex-shrink:0;"></div>
+         ${content}
+         ${d.sNum?`<div style="height:${D(nH,unit,sc)};flex-shrink:0;
+             display:flex;align-items:center;justify-content:center;
+             font-family:${d.font};font-size:${F(nMm,unit,sc)};font-weight:700;opacity:.65;${lsp}
+             border-top:1px solid ${t.dk?'rgba(255,255,255,.18)':'rgba(0,0,0,.15)'};">${d.sNum}</div>`:''}`);
+
+    case 'full':{
+      const atx = acTx(t);
+      return wrap(t.ac, atx,
+        `<div style="flex:1;display:flex;flex-direction:column;
+             align-items:center;justify-content:center;
+             padding:${D(5,unit,sc)} ${D(1.5,unit,sc)};gap:${D(2,unit,sc)};overflow:hidden;">
+           ${vt(d.sTitle,tMm,1,atx,true)}${vt(d.sSub,sMm,0.78,atx,false)}
+         </div>
+         ${d.sNum?`<div style="height:${D(nH,unit,sc)};flex-shrink:0;
+             display:flex;align-items:center;justify-content:center;
+             font-family:${d.font};font-size:${F(nMm,unit,sc)};font-weight:700;
+             color:${atx};${lsp}background:rgba(0,0,0,.22);">${d.sNum}</div>`:''}`);
+    }
+
+    case 'solid':
+      return wrap(t.bg, t.tx,
+        `${content}
+         ${d.sNum?`<div style="height:${D(nH,unit,sc)};flex-shrink:0;
+             display:flex;align-items:center;justify-content:center;
+             font-family:${d.font};font-size:${F(nMm,unit,sc)};font-weight:700;opacity:.65;${lsp}
+             border-top:1px solid ${t.dk?'rgba(255,255,255,.18)':'rgba(0,0,0,.15)'};">${d.sNum}</div>`:''}`);
+
+    default: return '';
+  }
+}
+
+/* =========================================================
+   プレビュー更新
+   ========================================================= */
+function upd(){
+  const d = s2d(capState());
+  g('prevCover').innerHTML = coverHTML(d,'px',PX);
+  g('prevSpine').innerHTML = spineHTML(d,'px',PX);
+  g('spineWrap').style.height = Math.min(d.ft.sh*PX, 450)+'px';
+  g('hintCover').textContent  = `${d.cs.cw} × ${d.cs.ch} mm`;
+  g('hintSpine').textContent  = `${d.ft.sw} × ${d.ft.sh} mm`;
+
+  if(APP.editingId){
+    const lbl = APP.labels.find(l=>l.id===APP.editingId);
+    if(lbl){
+      lbl.data = capState();
+      const cs2 = CSIZES[lbl.data.csKey||'190x60'];
+      const ft2 = FTYPES[lbl.data.ftKey||'flat18'];
+      lbl.w = lbl.type==='cover'
+        ? (lbl.data.csKey==='custom' ? Math.max(10,lbl.data.customCW||190) : (cs2?cs2.cw:190))
+        : (lbl.data.ftKey==='custom' ? Math.max(5,lbl.data.customSW||35)   : (ft2?ft2.sw:35));
+      lbl.h = lbl.type==='cover'
+        ? (lbl.data.csKey==='custom' ? Math.max(5,lbl.data.customCH||60)   : (cs2?cs2.ch:60))
+        : (lbl.data.ftKey==='custom' ? Math.max(20,lbl.data.customSH||257) : (ft2?ft2.sh:257));
+      rerenderSlab(lbl);
+      g('editBannerTitle').textContent = lbl.data.cTitle || lbl.data.title || '（タイトル未入力）';
+    }
+  }
+}
+
+/* =========================================================
+   カスタムサイズ表示切替
+   ========================================================= */
+function onCoverChange(doUpd=true){
+  g('customCoverFields').style.display = gv('selCover')==='custom' ? '' : 'none';
+  if(doUpd) upd();
+}
+function onFileChange(doUpd=true){
+  g('customFileFields').style.display = gv('selFile')==='custom' ? '' : 'none';
+  if(doUpd) upd();
+}
+
+/* =========================================================
+   テキストボックス管理
+   ========================================================= */
+function addTextBox(){
+  const tb = {
+    id:       'tb'+(ST.tbNextId++),
+    text:     '',
+    x:5, y:5,
+    fMm:      4.0,
+    bold:     false,
+    colorAuto:true,
+    color:    '#000000',
+    hAlign:   'left',
+  };
+  ST.textBoxes.push(tb);
+  ST.editingTbId = tb.id;
+  renderTbList();
+  upd();
+}
+
+function delTextBox(id){
+  ST.textBoxes = ST.textBoxes.filter(t=>t.id!==id);
+  if(ST.editingTbId===id) ST.editingTbId=null;
+  renderTbList();
+  upd();
+}
+
+function selectTb(id){
+  ST.editingTbId = (ST.editingTbId===id) ? null : id;
+  renderTbList();
+}
+
+function updTb(id, key, val){
+  const tb = ST.textBoxes.find(t=>t.id===id);
+  if(!tb) return;
+  tb[key] = val;
+  upd();
+  /* テキスト入力中はリスト再描画しない（カーソル位置保持） */
+  if(key!=='text') renderTbList();
+}
+
+function updTbAlign(id, align){
+  updTb(id,'hAlign',align);
+  document.querySelectorAll(`.tb-align-btn[data-id="${id}"]`).forEach(b=>{
+    b.classList.toggle('active', b.dataset.align===align);
+  });
+}
+
+const ALIGN_SVGS = {
+  left:  `<svg viewBox="0 0 14 14"><rect x="0" y="2" width="8" height="2"/><rect x="0" y="6.5" width="12" height="2"/><rect x="0" y="11" width="6" height="2"/></svg>`,
+  center:`<svg viewBox="0 0 14 14"><rect x="3" y="2" width="8" height="2"/><rect x="1" y="6.5" width="12" height="2"/><rect x="4" y="11" width="6" height="2"/></svg>`,
+  right: `<svg viewBox="0 0 14 14"><rect x="6" y="2" width="8" height="2"/><rect x="2" y="6.5" width="12" height="2"/><rect x="8" y="11" width="6" height="2"/></svg>`,
+};
+
+function renderTbList(){
+  const el = g('tbList');
+  if(ST.textBoxes.length===0){
+    el.innerHTML = '<div class="tb-empty">テキストボックスがありません</div>';
+    return;
+  }
+  el.innerHTML = ST.textBoxes.map((tb,i)=>{
+    const isEd = ST.editingTbId===tb.id;
+    const preview = tb.text ? tb.text.replace(/\n/g,' ').slice(0,28)+(tb.text.length>28?'…':'') : '（空白）';
+    const editForm = isEd ? `
+      <div class="tb-edit" onclick="event.stopPropagation()">
+        <div class="fld">
+          <label>テキスト内容</label>
+          <textarea oninput="updTb('${tb.id}','text',this.value)"
+            style="height:54px;">${esc(tb.text)}</textarea>
+        </div>
+        <div class="row2">
+          <div class="fld"><label>X位置 (mm)</label>
+            <input type="number" value="${tb.x}" min="0" max="290" step="0.5"
+              oninput="updTb('${tb.id}','x',+this.value)">
+          </div>
+          <div class="fld"><label>Y位置 (mm)</label>
+            <input type="number" value="${tb.y}" min="0" max="400" step="0.5"
+              oninput="updTb('${tb.id}','y',+this.value)">
+          </div>
+        </div>
+        <div class="row2">
+          <div class="fld"><label>サイズ (mm)</label>
+            <input type="number" value="${tb.fMm}" min="1" max="50" step="0.5"
+              oninput="updTb('${tb.id}','fMm',+this.value)">
+          </div>
+          <div class="fld"><label>揃え</label>
+            <div class="tb-align-grp">
+              ${['left','center','right'].map(a=>`
+                <div class="tb-align-btn ${tb.hAlign===a?'active':''}"
+                  data-id="${tb.id}" data-align="${a}"
+                  onclick="updTbAlign('${tb.id}','${a}')" title="${a}">
+                  ${ALIGN_SVGS[a]}
+                </div>`).join('')}
+            </div>
+          </div>
+        </div>
+        <div class="tb-color-row">
+          <label class="chk-label">
+            <input type="checkbox" ${tb.bold?'checked':''}
+              onchange="updTb('${tb.id}','bold',this.checked)">太字
+          </label>
+          <label class="chk-label">
+            <input type="checkbox" ${tb.colorAuto?'checked':''}
+              onchange="updTb('${tb.id}','colorAuto',this.checked)">自動色
+          </label>
+          ${!tb.colorAuto ? `<input type="color" class="tb-color-pick" value="${tb.color||'#000000'}"
+            onchange="updTb('${tb.id}','color',this.value)">` : ''}
+        </div>
+      </div>` : '';
+
+    return `<div class="tb-item ${isEd?'tb-active':''}" onclick="selectTb('${tb.id}')">
+      <div class="tb-item-row">
+        <span class="tb-item-num">${i+1}</span>
+        <span class="tb-item-preview">${esc(preview)}</span>
+        <button class="tb-item-del" onclick="delTextBox('${tb.id}');event.stopPropagation()">✕</button>
+      </div>
+      ${editForm}
+    </div>`;
+  }).join('');
+}
+
+/* =========================================================
+   印刷シート管理
+   ========================================================= */
+function autoPos(w, h){
+  const stepX = Math.max(w+4, 20);
+  const stepY = Math.max(h+4, 20);
+  const colMax = Math.max(1, Math.floor(PW/stepX));
+  for(let row=0; row*stepY+h<=PH; row++){
+    for(let col=0; col<colMax; col++){
+      const x = col*stepX+4, y = row*stepY+4;
+      if(x+w>PW||y+h>PH) continue;
+      const hit = APP.labels.some(l=>
+        x<l.x+l.w+2&&x+w>l.x-2&&y<l.y+l.h+2&&y+h>l.y-2
+      );
+      if(!hit) return {x,y};
+    }
+  }
+  const last = APP.labels[APP.labels.length-1];
+  const fx = Math.max(0, Math.min(PW-w, last ? last.x+6 : 4));
+  const fy = Math.max(0, Math.min(PH-h, last ? last.y+6 : 4));
+  return {x:fx, y:fy};
+}
+
+function addToSheet(type, qtyId){
+  const qty = Math.max(1, Math.min(99, parseInt(gv(qtyId))||1));
+  const state = capState();
+  const d = s2d(state);
+  const w = type==='cover' ? d.cs.cw : d.ft.sw;
+  const h = type==='cover' ? d.cs.ch : d.ft.sh;
+  for(let i=0; i<qty; i++){
+    const pos = autoPos(w,h);
+    const dataCopy = {...state, textBoxes: state.textBoxes.map(tb=>({...tb}))};
+    APP.labels.push({id:'lbl'+(APP.nextId++), type, x:pos.x, y:pos.y, w, h, data:dataCopy});
+  }
+  renderSheet();
+  updateSheetUI();
+  switchTab('sheet');
+}
+
+function renderSheet(){
+  const canvas = g('sheetCanvas');
+  canvas.style.width  = (PW*SS)+'px';
+  canvas.style.height = (PH*SS)+'px';
+  canvas.querySelectorAll('.slab').forEach(el=>el.remove());
+  g('sheetEmpty').style.display = APP.labels.length===0 ? 'flex' : 'none';
+  APP.labels.forEach(lbl=>canvas.appendChild(makeSlab(lbl)));
+}
+
+function makeSlab(lbl){
+  const d   = s2d(lbl.data);
+  const html = lbl.type==='cover' ? coverHTML(d,'px',SS) : spineHTML(d,'px',SS);
+  const el  = document.createElement('div');
+  el.className = 'slab'
+    + (APP.selectedId===lbl.id?' sel':'')
+    + (APP.editingId===lbl.id?' editing':'')
+    + (lbl.y * SS < 40 ? ' top-slab' : '');  /* ツールバーがはみ出す上端ラベルは下向きに */
+  el.id        = 'slab-'+lbl.id;
+  el.style.left = (lbl.x*SS)+'px';
+  el.style.top  = (lbl.y*SS)+'px';
+  el.innerHTML = `
+    <div class="slab-tb">
+      <button class="tb-btn-s" onclick="editLbl('${lbl.id}');event.stopPropagation()">✏️ 編集</button>
+      <div class="tb-sep-s"></div>
+      <button class="tb-btn-s" onclick="dupeLbl('${lbl.id}');event.stopPropagation()">⊕ 複製</button>
+      <div class="tb-sep-s"></div>
+      <button class="tb-btn-s del" onclick="delLbl('${lbl.id}');event.stopPropagation()">✕ 削除</button>
+    </div>
+    <div class="slab-body">${html}</div>`;
+  el.addEventListener('mousedown', e=>{
+    if(e.target.closest('.slab-tb')) return;
+    e.preventDefault();
+    selLbl(lbl.id);
+    startDrag(e, lbl.id);
+  });
+  return el;
+}
+
+function rerenderSlab(lbl){
+  const el = g('slab-'+lbl.id);
+  if(!el) return;
+  const d = s2d(lbl.data);
+  el.querySelector('.slab-body').innerHTML =
+    lbl.type==='cover' ? coverHTML(d,'px',SS) : spineHTML(d,'px',SS);
+}
+
+function selLbl(id){
+  APP.selectedId = id;
+  document.querySelectorAll('.slab').forEach(el=>
+    el.classList.toggle('sel', el.id==='slab-'+id)
+  );
+}
+
+function editLbl(id){
+  const lbl = APP.labels.find(l=>l.id===id);
+  if(!lbl) return;
+  APP.editingId = id;
+  selLbl(id);
+  const el = g('slab-'+id);
+  if(el) el.classList.add('editing');
+  restState(lbl.data);
+  upd();
+  g('editBanner').classList.add('on');
+  g('editBannerTitle').textContent = lbl.data.cTitle || lbl.data.title || '（タイトル未入力）';
+  switchTab('preview');
+}
+
+function dupeLbl(id){
+  const src = APP.labels.find(l=>l.id===id);
+  if(!src) return;
+  const newId = 'lbl'+(APP.nextId++);
+  APP.labels.push({
+    id: newId, type:src.type,
+    x:  Math.max(0, Math.min(PW-src.w, src.x+8)),
+    y:  Math.max(0, Math.min(PH-src.h, src.y+8)),
+    w:  src.w, h:src.h,
+    data:{...src.data, textBoxes:src.data.textBoxes.map(t=>({...t}))},
+  });
+  renderSheet();
+  selLbl(newId);
+  updateSheetUI();
+}
+
+function delLbl(id){
+  APP.labels = APP.labels.filter(l=>l.id!==id);
+  if(APP.editingId ===id) exitEditMode();
+  if(APP.selectedId===id) APP.selectedId=null;
+  renderSheet();
+  updateSheetUI();
+}
+
+function exitEditMode(){
+  APP.editingId = null;
+  g('editBanner').classList.remove('on');
+  document.querySelectorAll('.slab').forEach(el=>el.classList.remove('editing'));
+}
+
+function clearSheet(){
+  if(APP.labels.length===0) return;
+  if(!confirm(`シート上の ${APP.labels.length} 件のラベルをすべて削除しますか？`)) return;
+  APP.labels=[]; APP.editingId=null; APP.selectedId=null;
+  g('editBanner').classList.remove('on');
+  renderSheet(); updateSheetUI();
+}
+
+function updateSheetUI(){
+  const n = APP.labels.length;
+  g('lblCount').textContent   = n;
+  /* ページ数とラベル数表示 */
+  const over = APP.labels.filter(l => l.y+l.h > PH || l.x+l.w > PW);
+  g('overflowWarn').classList.toggle('on', over.length > 0);
+  /* 収まるラベル数の目安を表示 */
+  const pages = n === 0 ? 0 : Math.ceil(calcPages());
+  g('sheetCount').textContent = n === 0
+    ? 'ラベル 0件'
+    : pages > 1
+      ? `ラベル ${n}件（約${pages}ページ）`
+      : `ラベル ${n}件`;
+}
+
+/* 使用ページ数を推計（縦方向の最大到達点 / PH） */
+function calcPages(){
+  if(!APP.labels.length) return 0;
+  const maxY = Math.max(...APP.labels.map(l => l.y + l.h));
+  return maxY / PH;
+}
+
+/* =========================================================
+   自動整列
+   ラベルを追加順に左→右→折り返しで隙間なく配置
+   ========================================================= */
+function autoArrange(){
+  if(!APP.labels.length) return;
+  const margin = 4; /* 用紙端からの余白 mm */
+  const gap    = 3; /* ラベル間のすき間 mm  */
+  let x = margin, y = margin, rowH = 0;
+
+  APP.labels.forEach(lbl => {
+    /* 現在の行に入らなければ次の行へ */
+    if(x > margin && x + lbl.w > PW - margin){
+      x = margin;
+      y += rowH + gap;
+      rowH = 0;
+    }
+    lbl.x = x;
+    lbl.y = y;
+    x += lbl.w + gap;
+    rowH = Math.max(rowH, lbl.h);
+  });
+
+  renderSheet();
+  updateSheetUI();
+}
+
+/* =========================================================
+   高さ降順で整列（同サイズを縦方向に詰める）
+   ========================================================= */
+function autoArrangeByHeight(){
+  if(!APP.labels.length) return;
+  const margin = 4, gap = 3;
+  /* 高さ降順ソート（元の参照を保持） */
+  const sorted = [...APP.labels].sort((a,b) => b.h - a.h);
+  let x = margin, y = margin, rowH = 0;
+  sorted.forEach(lbl => {
+    if(x > margin && x + lbl.w > PW - margin){
+      x = margin; y += rowH + gap; rowH = 0;
+    }
+    lbl.x = x; lbl.y = y;
+    x += lbl.w + gap;
+    rowH = Math.max(rowH, lbl.h);
+  });
+  renderSheet();
+  updateSheetUI();
+}
+
+/* =========================================================
+   ドラッグ
+   ========================================================= */
+function startDrag(e,id){
+  const lbl = APP.labels.find(l=>l.id===id);
+  if(!lbl) return;
+  APP.drag = {id, sx:e.clientX, sy:e.clientY, ox:lbl.x, oy:lbl.y};
+  document.body.style.cursor='grabbing';
+}
+document.addEventListener('mousemove', e=>{
+  if(!APP.drag) return;
+  const {id,sx,sy,ox,oy} = APP.drag;
+  const lbl = APP.labels.find(l=>l.id===id);
+  if(!lbl) return;
+  lbl.x = Math.max(0, Math.min(PW-lbl.w, ox+(e.clientX-sx)/SS));
+  lbl.y = Math.max(0, Math.min(PH-lbl.h, oy+(e.clientY-sy)/SS));
+  const el = g('slab-'+id);
+  if(el){ el.style.left=(lbl.x*SS)+'px'; el.style.top=(lbl.y*SS)+'px'; }
+});
+document.addEventListener('mouseup', ()=>{
+  if(APP.drag){ APP.drag=null; document.body.style.cursor=''; updateSheetUI(); }
+});
+g('sheetCanvas').addEventListener('mousedown', e=>{
+  if(e.target===g('sheetCanvas')||e.target.id==='sheetEmpty'){
+    APP.selectedId=null;
+    document.querySelectorAll('.slab').forEach(el=>el.classList.remove('sel'));
+  }
+});
+
+/* =========================================================
+   タブ切替
+   ========================================================= */
+function switchTab(tab){
+  APP.tab = tab;
+  const p = tab==='preview';
+  g('panelPreview').style.display = p?'flex':'none';
+  g('panelSheet').style.display   = p?'none':'flex';
+  g('tabPrev').classList.toggle('active',  p);
+  g('tabSheet').classList.toggle('active', !p);
+  g('btnPrtPrev').style.display   = p?'':'none';
+  g('btnDlPrev').style.display    = p?'':'none';
+  g('btnArrange').style.display   = p?'none':'';
+  g('btnPrtSheet').style.display  = p?'none':'';
+  g('btnDlSheet').style.display   = p?'none':'';
+}
+
+/* =========================================================
+   UI 同期
+   ========================================================= */
+function syncTheme(){
+  document.querySelectorAll('.thm-sw').forEach((s,j)=>s.classList.toggle('active',j===ST.theme));
+}
+function syncLayouts(){
+  /* data-lid 属性で照合（シートスラブIDとの衝突なし） */
+  g('coverLayGrid').querySelectorAll('.lay-opt').forEach(el=>
+    el.classList.toggle('active', el.dataset.lid===ST.coverL)
+  );
+  g('spineLayGrid').querySelectorAll('.lay-opt').forEach(el=>
+    el.classList.toggle('active', el.dataset.lid===ST.spineL)
+  );
+}
+function syncAligns(){
+  document.querySelectorAll('#hAlignGrp .ib').forEach(b=>b.classList.toggle('active',b.dataset.v===ST.hAlign));
+  document.querySelectorAll('#vAlignGrp .ib').forEach(b=>b.classList.toggle('active',b.dataset.v===ST.vAlign));
+}
+function syncFont(){
+  g('fbSans').classList.toggle('active',  ST.font==='sans');
+  g('fbSerif').classList.toggle('active', ST.font==='serif');
+}
+function switchTextTab(tab){
+  ST.textTab = tab;
+  g('ttbCover').classList.toggle('active', tab==='cover');
+  g('ttbSpine').classList.toggle('active', tab==='spine');
+  g('tpCover').classList.toggle('on', tab==='cover');
+  g('tpSpine').classList.toggle('on', tab==='spine');
+}
+function pickTheme(i)  { ST.theme=i;   syncTheme();   upd(); }
+function pickCoverL(id){ ST.coverL=id; syncLayouts(); upd(); }
+function pickSpineL(id){ ST.spineL=id; syncLayouts(); upd(); }
+function setFont(f)    { ST.font=f;    syncFont();    upd(); }
+function setHA(el)     { ST.hAlign=el.dataset.v; syncAligns(); upd(); }
+function setVA(el)     { ST.vAlign=el.dataset.v; syncAligns(); upd(); }
+
+/* =========================================================
+   印刷
+   ========================================================= */
+function tacks(w,h){
+  const s=4,gp=2.5,sw=0.25,c='#aaa';
+  const x0=gp+s,y0=gp+s,x1=x0+w,y1=y0+h;
+  const W=w+2*(gp+s), H=h+2*(gp+s);
+  const ln=(ax,ay,bx,by)=>`<line x1="${ax}mm" y1="${ay}mm" x2="${bx}mm" y2="${by}mm" stroke="${c}" stroke-width="${sw}mm"/>`;
+  return `<svg style="position:absolute;top:-${gp+s}mm;left:-${gp+s}mm;
+      width:${W}mm;height:${H}mm;overflow:visible;pointer-events:none;"
+      xmlns="http://www.w3.org/2000/svg">
+    ${ln(x0-s-gp,y0,x0-gp,y0)} ${ln(x0,y0-s-gp,x0,y0-gp)}
+    ${ln(x1+gp,y0,x1+gp+s,y0)} ${ln(x1,y0-s-gp,x1,y0-gp)}
+    ${ln(x0-s-gp,y1,x0-gp,y1)} ${ln(x0,y1+gp,x0,y1+gp+s)}
+    ${ln(x1+gp,y1,x1+gp+s,y1)} ${ln(x1,y1+gp,x1,y1+gp+s)}
+  </svg>`;
+}
+
+function printPreview(){
+  const d   = s2d(capState());
+  const opt = g('selFile').options[g('selFile').selectedIndex].text;
+  g('printArea').innerHTML=`
+    <div style="font-family:'Noto Sans JP',sans-serif;">
+      <div style="font-size:8pt;color:#ccc;margin-bottom:7mm;letter-spacing:.08em;">LION A4ファイル ラベルメーカー ─ 印刷用シート</div>
+      <div style="display:flex;gap:10mm;align-items:flex-start;">
+        <div style="position:relative;display:inline-block;">${coverHTML(d,'mm',1)}${tacks(d.cs.cw,d.cs.ch)}</div>
+        <div style="position:relative;display:inline-block;">${spineHTML(d,'mm',1)}${tacks(d.ft.sw,d.ft.sh)}</div>
+      </div>
+      <div style="margin-top:9mm;font-size:7pt;color:#ccc;">
+        表紙: ${d.cs.cw}×${d.cs.ch}mm ／ 背表紙: ${d.ft.sw}×${d.ft.sh}mm ／ ${opt}
+      </div>
+    </div>`;
+  window.print();
+}
+
+function printSheet(){
+  if(APP.labels.length===0){ alert('シートにラベルがありません。'); return; }
+  const items = APP.labels.map(lbl=>{
+    const d    = s2d(lbl.data);
+    const html = lbl.type==='cover' ? coverHTML(d,'mm',1) : spineHTML(d,'mm',1);
+    return `<div style="position:absolute;left:${lbl.x.toFixed(1)}mm;top:${lbl.y.toFixed(1)}mm;">
+      ${html}${tacks(lbl.w,lbl.h)}
+    </div>`;
+  }).join('');
+  g('printArea').innerHTML=`
+    <div style="font-family:'Noto Sans JP',sans-serif;">
+      <div style="font-size:8pt;color:#ccc;margin-bottom:5mm;letter-spacing:.08em;">
+        LION A4ファイル ラベルメーカー ─ シート印刷（ラベル ${APP.labels.length}件）
+      </div>
+      <div style="position:relative;width:${PW}mm;height:${PH}mm;overflow:visible;">${items}</div>
+    </div>`;
+  window.print();
+}
+
+/* =========================================================
+   ダウンロード（HTML Blob → ブラウザから印刷 / PDF保存）
+   ========================================================= */
+
+function makeStandaloneHTML(bodyContent, titleText){
+  return `<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>${titleText}</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Serif+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans JP',sans-serif;}
+@media print{
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}
+  .screen-only{display:none!important;}
+  @page{size:A4 portrait;margin:10mm;}
+}
+@media screen{
+  body{background:#c0bcb6;padding:24px;display:flex;flex-direction:column;align-items:center;gap:16px;}
+  .page-wrap{background:#fff;padding:10mm;box-shadow:0 4px 20px rgba(0,0,0,.22);width:190mm;min-height:277mm;}
+  .screen-only{
+    display:flex;align-items:center;gap:10px;
+    padding:10px 16px;background:#fff;border-radius:6px;
+    box-shadow:0 1px 6px rgba(0,0,0,.16);font-size:13px;color:#555;
+  }
+  .print-btn{
+    padding:8px 18px;background:#1a2744;color:#fff;border:none;border-radius:4px;
+    font-family:'Noto Sans JP',sans-serif;font-size:13px;cursor:pointer;
+  }
+  .print-btn:hover{background:#253760;}
+}
+</style>
+</head>
+<body>
+<div class="screen-only">
+  <span>ブラウザで開いたまま</span>
+  <button class="print-btn" onclick="window.print()">🖨️ 印刷 / PDFとして保存</button>
+  <span style="font-size:11px;color:#999;">Ctrl+P → 送信先「PDFに保存」で PDF 出力できます</span>
+</div>
+<div class="page-wrap">${bodyContent}</div>
+</body>
+</html>`;
+}
+
+function dateStamp(){
+  const d=new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function downloadHTML(html, filename){
+  const blob = new Blob([html],{type:'text/html;charset=utf-8'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href=url; a.download=filename;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+
+function downloadPreview(){
+  const d   = s2d(capState());
+  const opt = g('selFile').options[g('selFile').selectedIndex].text;
+  const body = `<div style="font-family:'Noto Sans JP',sans-serif;">
+    <div style="font-size:8pt;color:#ccc;margin-bottom:7mm;letter-spacing:.08em;">LION A4ファイル ラベルメーカー ─ 印刷用シート</div>
+    <div style="display:flex;gap:10mm;align-items:flex-start;">
+      <div style="position:relative;display:inline-block;">${coverHTML(d,'mm',1)}${tacks(d.cs.cw,d.cs.ch)}</div>
+      <div style="position:relative;display:inline-block;">${spineHTML(d,'mm',1)}${tacks(d.ft.sw,d.ft.sh)}</div>
+    </div>
+    <div style="margin-top:9mm;font-size:7pt;color:#ccc;">
+      表紙: ${d.cs.cw}×${d.cs.ch}mm ／ 背表紙: ${d.ft.sw}×${d.ft.sh}mm ／ ${opt}
+    </div>
+  </div>`;
+  const safe = (d.cTitle||'ラベル').slice(0,20).replace(/[\\/:*?"<>|]/g,'_');
+  const name = `ラベル_${safe}_${dateStamp()}`;
+  downloadHTML(makeStandaloneHTML(body, name), name+'.html');
+}
+
+function downloadSheet(){
+  if(APP.labels.length===0){ alert('シートにラベルがありません。'); return; }
+
+  /* y座標をページ高さ(PH)で割ってページ番号を決定 */
+  const pageMap = new Map();
+  APP.labels.forEach(lbl=>{
+    const pi = Math.max(0, Math.floor(lbl.y / PH));
+    if(!pageMap.has(pi)) pageMap.set(pi,[]);
+    pageMap.get(pi).push(lbl);
+  });
+  const sortedPages = [...pageMap.entries()].sort((a,b)=>a[0]-b[0]);
+
+  const pageBlocks = sortedPages.map(([pi, lbls], idx)=>{
+    const baseY = pi * PH;
+    const items = lbls.map(lbl=>{
+      const d    = s2d(lbl.data);
+      const html = lbl.type==='cover' ? coverHTML(d,'mm',1) : spineHTML(d,'mm',1);
+      const yRel = Math.max(0, lbl.y - baseY).toFixed(1);
+      return `<div style="position:absolute;left:${lbl.x.toFixed(1)}mm;top:${yRel}mm;">${html}${tacks(lbl.w,lbl.h)}</div>`;
+    }).join('');
+    const brk = idx>0 ? 'page-break-before:always;' : '';
+    return `<div style="${brk}position:relative;width:${PW}mm;height:${PH}mm;overflow:visible;">${items}</div>`;
+  });
+
+  const body = `<div style="font-family:'Noto Sans JP',sans-serif;">
+    <div style="font-size:8pt;color:#ccc;margin-bottom:5mm;letter-spacing:.08em;">
+      LION A4ファイル ラベルメーカー ─ シート印刷（ラベル ${APP.labels.length}件 / ${sortedPages.length}ページ）
+    </div>
+    ${pageBlocks.join('\n')}
+  </div>`;
+
+  const name = `ラベルシート_${APP.labels.length}件_${dateStamp()}`;
+  downloadHTML(makeStandaloneHTML(body, name), name+'.html');
+}
+
+/* =========================================================
+   初期化
+   ========================================================= */
+function initThemes(){
+  g('themeGrid').innerHTML = THEMES.map((t,i)=>`
+    <div class="thm" onclick="pickTheme(${i})">
+      <div class="thm-sw ${i===0?'active':''} ${t.dk?'':'lt'}" id="sw${i}"
+        style="background:${t.bg};${!t.dk?'border-color:#ccc!important;':''}"></div>
+      <div class="thm-nm">${t.nm}</div>
+    </div>`).join('');
+}
+function initLayouts(){
+  g('coverLayGrid').innerHTML = COVER_LAYOUTS.map(l=>`
+    <div class="lay-opt ${l.id===ST.coverL?'active':''}" data-lid="${l.id}" onclick="pickCoverL('${l.id}')">
+      <div class="lay-th">${l.svg}</div>
+      <div class="lay-nm">${l.nm}</div>
+    </div>`).join('');
+  g('spineLayGrid').innerHTML = SPINE_LAYOUTS.map(l=>`
+    <div class="lay-opt ${l.id===ST.spineL?'active':''}" data-lid="${l.id}" onclick="pickSpineL('${l.id}')">
+      <div class="lay-th">${l.svg}</div>
+      <div class="lay-nm">${l.nm}</div>
+    </div>`).join('');
+}
+function initSheet(){
+  g('sheetCanvas').style.width  = (PW*SS)+'px';
+  g('sheetCanvas').style.height = (PH*SS)+'px';
+}
+
+initThemes();
+initLayouts();
+initSheet();
+upd();
+</script>
+</body>
+</html>
